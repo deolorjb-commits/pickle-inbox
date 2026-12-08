@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>피클 작업함</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2430;
+      --border: #2a3040;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+    .hidden { display: none !important; }
+    .lock-wrap {
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+      padding: 28px 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; line-height: 1.5; }
+    input, textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: #4b5563; }
+    .err { color: #f87171; font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+    header {
+      padding: 14px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .header-title { font-weight: 700; font-size: 16px; }
+    .header-sub { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn { padding: 8px 12px; font-size: 13px; }
+
+    .banner {
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      padding: 10px 18px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .msg {
+      align-self: flex-end;
+      max-width: 84%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      font-size: 14.5px;
+    }
+    .msg-meta {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .status-pending { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .status-done { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+
+    .composer {
+      padding: 12px 16px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .composer textarea {
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      line-height: 1.45;
+    }
+    .composer button { height: 44px; white-space: nowrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal h2 { margin: 0; font-size: 17px; }
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .section h3 { margin: 0 0 8px; font-size: 14px; }
+    .field { margin-bottom: 10px; }
+    .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .guide {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .ok-msg { color: #4ade80; font-size: 12.5px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="lock-wrap">
+    <div class="logo">ㄱ</div>
+    <h1>피클 작업함</h1>
+    <p class="sub">비밀번호를 입력하면 Google Drive 작업함으로 바로 지시를 보낼 수 있어요.</p>
+    <form id="unlockForm">
+      <input id="pwInput" type="password" placeholder="비밀번호 입력" autocomplete="current-password" required />
+      <button id="unlockBtn" class="btn-primary" type="submit" style="width:100%;margin-top:12px;">잠금 해제</button>
+    </form>
+    <div id="lockErr" class="err"></div>
+  </div>
+
+  <div id="appScreen" class="app hidden">
+    <header>
+      <div class="header-left">
+        <div class="header-badge">ㄱ</div>
+        <div>
+          <div class="header-title">피클 작업함</div>
+          <div class="header-sub">작성한 내용은 Google Drive 작업함에 저장돼요</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="refreshBtn" class="btn-ghost icon-btn" type="button">새로고침</button>
+        <button id="settingsBtn" class="btn-ghost icon-btn" type="button">설정</button>
+        <button id="lockBtn" class="btn-ghost icon-btn" type="button">잠금</button>
+      </div>
+    </header>
+
+    <div id="setupBanner" class="banner hidden">
+      <span>아직 Google Drive 연결 URL이 설정되지 않았어요.</span>
+      <button id="openSetupBtn" class="btn-primary" type="button" style="padding:6px 12px;font-size:12px;">연결 설정</button>
+    </div>
+
+    <div id="messages" class="messages">
+      <div class="empty">여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.</div>
+    </div>
+
+    <form id="chatForm" class="composer">
+      <textarea id="msgInput" rows="1" placeholder="피클에게 시킬 일을 적어주세요... (Enter 전송, Shift+Enter 줄바꿈)"></textarea>
+      <button id="sendBtn" class="btn-primary" type="submit">보내기</button>
+    </form>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>설정</h2>
+        <button id="closeSettingsBtn" class="btn-ghost icon-btn" type="button">닫기</button>
+      </div>
+
+      <div>
+        <h3 style="margin:0 0 8px;font-size:14px;">1. Google Drive 웹 앱 URL</h3>
+        <div class="field">
+          <label class="label" for="scriptUrlInput">Google Apps Script 배포 URL</label>
+          <input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="row">
+          <button id="saveUrlBtn" class="btn-primary" type="button">URL 저장</button>
+          <button id="copyScriptBtn" class="btn-ghost" type="button">Apps Script 코드 복사</button>
+        </div>
+        <div id="urlMsg" class="ok-msg"></div>
+        <div class="guide">
+          <strong>처음 한 번만 연결하면 돼요:</strong><br />
+          1. <a href="https://script.google.com" target="_blank" rel="noopener" style="color:#93c5fd;">script.google.com</a>에서 <strong>새 프로젝트</strong>를 열고 위 버튼으로 복사한 코드를 붙여넣어 저장하세요.<br />
+          2. 오른쪽 위 <strong>배포 &gt; 새 배포 &gt; 유형: 웹 앱</strong>에서 액세스 권한을 <strong>모든 사용자(Anyone)</strong>로 두고 배포하세요.<br />
+          3. 생성된 <strong>웹 앱 URL</strong>을 위 입력칸에 붙여넣고 저장하면 끝이에요.
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>2. 비밀번호 변경</h3>
+        <div class="field">
+          <label class="label" for="curPwInput">현재 비밀번호</label>
+          <input id="curPwInput" type="password" placeholder="현재 비밀번호" />
+        </div>
+        <div class="field">
+          <label class="label" for="newPwInput">새 비밀번호 (4자 이상)</label>
+          <input id="newPwInput" type="password" placeholder="새 비밀번호" />
+        </div>
+        <div class="field">
+          <label class="label" for="confirmPwInput">새 비밀번호 확인</label>
+          <input id="confirmPwInput" type="password" placeholder="새 비밀번호 다시 입력" />
+        </div>
+        <button id="changePwBtn" class="btn-primary" type="button">비밀번호 변경</button>
+        <div id="pwMsg" class="ok-msg"></div>
+        <div id="pwErr" class="err"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_HASH = 'c2eb7898bb6771503ffee5d0c722e5b561fe480edbc30141880a1cdf1e5b1cf6'; // 696969
+    const LS_HASH = 'pickle_inbox_pw_hash';
+    const LS_URL = 'pickle_inbox_script_url';
+
+    const APPS_SCRIPT_CODE = `const INBOX_FOLDER_ID = '1pf2AGaN7VLbZgdkBiZssaj0wzcIjP11W';
+const DONE_FOLDER_ID = '1_0J88NY4fPiMON9RBs4Qp7pba6gP1TEm';
+const DEFAULT_PASSWORD = '696969';
+
+function getStoredPassword_() {
+  const props = PropertiesService.getScriptProperties();
+  return props.getProperty('INBOX_PASSWORD') || DEFAULT_PASSWORD;
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents || '{}');
+    const action = data.action || 'submit';
+    const stored = getStoredPassword_();
+
+    if (action === 'verify') {
+      if (data.password !== stored) return jsonResponse_({ ok: false, error: '비밀번호가 맞지 않습니다.' });
+      return jsonResponse_({ ok: true });
+    }
+
+    if (action === 'changePassword') {
+      if (data.currentPassword !== stored) return jsonResponse_({ ok: false, error: '현재 비밀번호가 맞지 않습니다.' });
+      if (!data.newPassword || String(data.newPassword).trim().length < 4) {
+        return jsonResponse_({ ok: false, error: '새 비밀번호는 4자 이상이어야 합니다.' });
+      }
+      PropertiesService.getScriptProperties().setProperty('INBOX_PASSWORD', String(data.newPassword));
+      return jsonResponse_({ ok: true });
+    }
+
+    if (data.password !== stored) return jsonResponse_({ ok: false, error: '비밀번호가 맞지 않습니다.' });
+
+    if (action === 'list') {
+      const items = [];
+      const collect = function(folderId, status) {
+        const files = DriveApp.getFolderById(folderId).getFiles();
+        while (files.hasNext()) {
+          const file = files.next();
+          if (file.getMimeType() === 'application/vnd.google-apps.folder') continue;
+          let text = '';
+          try { text = file.getBlob().getDataAsString('UTF-8'); } catch (_) { text = file.getName(); }
+          items.push({ id: file.getId(), name: file.getName(), text: text, status: status, createdAt: file.getDateCreated().toISOString() });
+        }
+      };
+      collect(INBOX_FOLDER_ID, 'pending');
+      collect(DONE_FOLDER_ID, 'done');
+      items.sort(function(a, b) { return a.createdAt < b.createdAt ? -1 : 1; });
+      return jsonResponse_({ ok: true, items: items.slice(-50) });
+    }
+
+    if (action === 'submit') {
+      const message = String(data.message || '').trim();
+      if (!message) return jsonResponse_({ ok: false, error: '내용을 입력해 주세요.' });
+      const now = new Date();
+      const stamp = Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd_HHmmss');
+      const file = DriveApp.getFolderById(INBOX_FOLDER_ID).createFile(stamp + '_task.txt', message, MimeType.PLAIN_TEXT);
+      return jsonResponse_({ ok: true, id: file.getId(), name: file.getName(), createdAt: now.toISOString(), status: 'pending' });
+    }
+
+    return jsonResponse_({ ok: false, error: '알 수 없는 요청입니다.' });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}`;
+
+    let sessionPassword = '';
+
+    async function sha256(text) {
+      const data = new TextEncoder().encode(text);
+      const hash = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getScriptUrl() {
+      return (localStorage.getItem(LS_URL) || '').trim();
+    }
+
+    async function callApi(payload) {
+      const url = getScriptUrl();
+      if (!url) throw new Error('Google Drive 연결 URL이 설정되지 않았습니다.');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderItems(items) {
+      const box = document.getElementById('messages');
+      if (!items || !items.length) {
+        box.innerHTML = '<div class="empty">여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.</div>';
+        return;
+      }
+      box.innerHTML = '';
+      for (const item of items) {
+        const div = document.createElement('div');
+        div.className = 'msg';
+        const body = document.createElement('div');
+        body.textContent = item.text || item.name;
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        const time = document.createElement('span');
+        time.textContent = formatTime(item.createdAt);
+        const pill = document.createElement('span');
+        pill.className = 'status-pill ' + (item.status === 'done' ? 'status-done' : 'status-pending');
+        pill.textContent = item.status === 'done' ? '완료' : '대기중';
+        meta.appendChild(time);
+        meta.appendChild(pill);
+        div.appendChild(body);
+        div.appendChild(meta);
+        box.appendChild(div);
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function loadMessages() {
+      const url = getScriptUrl();
+      document.getElementById('setupBanner').classList.toggle('hidden', !!url);
+      if (!url) return;
+      try {
+        const data = await callApi({ action: 'list', password: sessionPassword });
+        if (data.ok) renderItems(data.items);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    document.getElementById('unlockForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('pwInput').value;
+      const errEl = document.getElementById('lockErr');
+      const btn = document.getElementById('unlockBtn');
+      errEl.textContent = '';
+      btn.disabled = true;
+      try {
+        const url = getScriptUrl();
+        if (url) {
+          const data = await callApi({ action: 'verify', password: pw });
+          if (!data.ok) {
+            errEl.textContent = data.error || '비밀번호가 맞지 않습니다.';
+            return;
+          }
+          localStorage.setItem(LS_HASH, await sha256(pw));
+        } else {
+          const savedHash = localStorage.getItem(LS_HASH) || DEFAULT_HASH;
+          if (await sha256(pw) !== savedHash) {
+            errEl.textContent = '비밀번호가 맞지 않습니다.';
+            return;
+          }
+        }
+        sessionPassword = pw;
+        document.getElementById('pwInput').value = '';
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        await loadMessages();
+      } catch (err) {
+        errEl.textContent = '연결 중 오류가 발생했어요: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      sessionPassword = '';
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('pwInput').focus();
+    });
+
+    const msgInput = document.getElementById('msgInput');
+    msgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chatForm').requestSubmit();
+      }
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      if (!getScriptUrl()) {
+        openSettings();
+        return;
+      }
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      try {
+        const data = await callApi({ action: 'submit', password: sessionPassword, message: text });
+        if (!data.ok) {
+          alert(data.error || '전송에 실패했어요.');
+          return;
+        }
+        msgInput.value = '';
+        await loadMessages();
+      } catch (err) {
+        alert('전송 오류: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        msgInput.focus();
+      }
+    });
+
+    function openSettings() {
+      document.getElementById('scriptUrlInput').value = getScriptUrl();
+      document.getElementById('urlMsg').textContent = '';
+      document.getElementById('pwMsg').textContent = '';
+      document.getElementById('pwErr').textContent = '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
+    document.getElementById('openSetupBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('refreshBtn').addEventListener('click', loadMessages);
+
+    document.getElementById('saveUrlBtn').addEventListener('click', async () => {
+      const val = document.getElementById('scriptUrlInput').value.trim();
+      localStorage.setItem(LS_URL, val);
+      document.getElementById('urlMsg').textContent = '저장했어요!';
+      await loadMessages();
+    });
+
+    document.getElementById('copyScriptBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(APPS_SCRIPT_CODE);
+      document.getElementById('urlMsg').textContent = 'Apps Script 코드를 복사했어요!';
+    });
+
+    document.getElementById('changePwBtn').addEventListener('click', async () => {
+      const cur = document.getElementById('curPwInput').value;
+      const next = document.getElementById('newPwInput').value;
+      const conf = document.getElementById('confirmPwInput').value;
+      const okEl = document.getElementById('pwMsg');
+      const errEl = document.getElementById('pwErr');
+      okEl.textContent = '';
+      errEl.textContent = '';
+
+      if (next.length < 4) {
+        errEl.textContent = '새 비밀번호는 4자 이상으로 입력해 주세요.';
+        return;
+      }
+      if (next !== conf) {
+        errEl.textContent = '새 비밀번호 확인이 일치하지 않아요.';
+        return;
+      }
+
+      const url = getScriptUrl();
+      if (url) {
+        try {
+          const data = await callApi({ action: 'changePassword', currentPassword: cur, newPassword: next });
+          if (!data.ok) {
+            errEl.textContent = data.error || '변경에 실패했어요.';
+            return;
+          }
+        } catch (err) {
+          errEl.textContent = '서버 연결 오류: ' + err.message;
+          return;
+        }
+      } else {
+        const savedHash = localStorage.getItem(LS_HASH) || DEFAULT_HASH;
+        if (await sha256(cur) !== savedHash) {
+          errEl.textContent = '현재 비밀번호가 맞지 않습니다.';
+          return;
+        }
+      }
+
+      localStorage.setItem(LS_HASH, await sha256(next));
+      sessionPassword = next;
+      document.getElementById('curPwInput').value = '';
+      document.getElementById('newPwInput').value = '';
+      document.getElementById('confirmPwInput').value = '';
+      okEl.textContent = '비밀번호를 변경했어요!';
+    });
+  </script>
+</body>
+</html>
