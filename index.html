@@ -153,6 +153,37 @@
       line-height: 1.5;
       font-size: 14.5px;
     }
+    .msg-reply {
+      align-self: flex-start;
+      background: #1b202c;
+      border-color: rgba(239, 68, 68, 0.35);
+      border-radius: 16px 16px 16px 4px;
+    }
+    .reply-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-bottom: 6px;
+    }
+    .reply-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .msg a {
+      color: #93c5fd;
+      text-decoration: underline;
+      word-break: break-all;
+    }
     .msg-meta {
       margin-top: 8px;
       display: flex;
@@ -162,6 +193,9 @@
       font-size: 11.5px;
       color: var(--muted);
     }
+    .msg-reply .msg-meta {
+      justify-content: flex-start;
+    }
     .status-pill {
       padding: 2px 8px;
       border-radius: 999px;
@@ -170,6 +204,7 @@
     }
     .status-pending { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
     .status-done { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .status-reply { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
     .composer {
       padding: 12px 16px;
@@ -430,33 +465,85 @@ function doPost(e) {
       return d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     }
 
+    let lastCount = 0;
+
+    function appendLinkedText(container, text) {
+      const urlRe = /(https?:\/\/[^\s<>()]+)/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = urlRe.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const a = document.createElement('a');
+        a.href = match[1];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = match[1];
+        container.appendChild(a);
+        lastIndex = urlRe.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        container.appendChild(document.createTextNode(text.slice(lastIndex)));
+      }
+    }
+
     function renderItems(items) {
       const box = document.getElementById('messages');
       if (!items || !items.length) {
         box.innerHTML = '<div class="empty">여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.</div>';
+        lastCount = 0;
         return;
       }
+      const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       box.innerHTML = '';
       for (const item of items) {
+        const isReply = /_reply\./i.test(item.name || '');
         const div = document.createElement('div');
-        div.className = 'msg';
+        div.className = 'msg' + (isReply ? ' msg-reply' : '');
+        if (isReply) {
+          const head = document.createElement('div');
+          head.className = 'reply-head';
+          const badge = document.createElement('span');
+          badge.className = 'reply-badge';
+          badge.textContent = 'ㄱ';
+          const label = document.createElement('span');
+          label.textContent = '피클 답변';
+          head.appendChild(badge);
+          head.appendChild(label);
+          div.appendChild(head);
+        }
         const body = document.createElement('div');
-        body.textContent = item.text || item.name;
+        appendLinkedText(body, item.text || item.name);
         const meta = document.createElement('div');
         meta.className = 'msg-meta';
         const time = document.createElement('span');
         time.textContent = formatTime(item.createdAt);
         const pill = document.createElement('span');
-        pill.className = 'status-pill ' + (item.status === 'done' ? 'status-done' : 'status-pending');
-        pill.textContent = item.status === 'done' ? '완료' : '대기중';
+        if (isReply) {
+          pill.className = 'status-pill status-reply';
+          pill.textContent = '답변';
+        } else {
+          pill.className = 'status-pill ' + (item.status === 'done' ? 'status-done' : 'status-pending');
+          pill.textContent = item.status === 'done' ? '완료' : '대기중';
+        }
         meta.appendChild(time);
         meta.appendChild(pill);
         div.appendChild(body);
         div.appendChild(meta);
         box.appendChild(div);
       }
-      box.scrollTop = box.scrollHeight;
+      if (items.length !== lastCount || prevScrollBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+      lastCount = items.length;
     }
+
+    setInterval(() => {
+      if (sessionPassword && !document.getElementById('appScreen').classList.contains('hidden')) {
+        loadMessages();
+      }
+    }, 30000);
 
     async function loadMessages() {
       const url = getScriptUrl();
