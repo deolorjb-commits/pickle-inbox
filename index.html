@@ -141,43 +141,63 @@
       font-size: 14px;
       line-height: 1.6;
     }
+    .msg-row {
+      display: flex;
+      width: 100%;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .msg-row-user {
+      justify-content: flex-end;
+    }
+    .msg-row-reply {
+      justify-content: flex-start;
+    }
+    .pickle-avatar {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .msg-col {
+      display: flex;
+      flex-direction: column;
+      max-width: 74%;
+    }
+    .msg-row-user .msg-col {
+      align-items: flex-end;
+    }
+    .msg-row-reply .msg-col {
+      align-items: flex-start;
+    }
+    .sender-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      margin: 0 0 4px 4px;
+    }
     .msg {
-      align-self: flex-end;
-      max-width: 84%;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      width: fit-content;
+      max-width: 100%;
+      background: #232a3b;
+      border: 1px solid #353f58;
       border-radius: 16px 16px 4px 16px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       white-space: pre-wrap;
       word-break: break-word;
       line-height: 1.5;
       font-size: 14.5px;
     }
     .msg-reply {
-      align-self: flex-start;
       background: #1b202c;
       border-color: rgba(239, 68, 68, 0.35);
-      border-radius: 16px 16px 16px 4px;
-    }
-    .reply-head {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fca5a5;
-      margin-bottom: 6px;
-    }
-    .reply-badge {
-      width: 18px;
-      height: 18px;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border-radius: 4px 16px 16px 16px;
     }
     .msg a {
       color: #93c5fd;
@@ -499,20 +519,29 @@ function doPost(e) {
       box.innerHTML = '';
       for (const item of items) {
         const isReply = /_reply\./i.test(item.name || '');
+        const row = document.createElement('div');
+        row.className = 'msg-row ' + (isReply ? 'msg-row-reply' : 'msg-row-user');
+
+        if (isReply) {
+          const avatar = document.createElement('div');
+          avatar.className = 'pickle-avatar';
+          avatar.title = '피클 (ㄱ)';
+          avatar.innerHTML = '<svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 7H25V25H19V13H7V7Z" fill="#EF4444"/><circle cx="15" cy="10" r="1.4" fill="#111827"/><circle cx="20.5" cy="10" r="1.4" fill="#111827"/></svg>';
+          row.appendChild(avatar);
+        }
+
+        const col = document.createElement('div');
+        col.className = 'msg-col';
+
+        if (isReply) {
+          const sender = document.createElement('div');
+          sender.className = 'sender-name';
+          sender.textContent = '피클';
+          col.appendChild(sender);
+        }
+
         const div = document.createElement('div');
         div.className = 'msg' + (isReply ? ' msg-reply' : '');
-        if (isReply) {
-          const head = document.createElement('div');
-          head.className = 'reply-head';
-          const badge = document.createElement('span');
-          badge.className = 'reply-badge';
-          badge.textContent = 'ㄱ';
-          const label = document.createElement('span');
-          label.textContent = '피클 답변';
-          head.appendChild(badge);
-          head.appendChild(label);
-          div.appendChild(head);
-        }
         const body = document.createElement('div');
         appendLinkedText(body, item.text || item.name);
         const meta = document.createElement('div');
@@ -531,7 +560,9 @@ function doPost(e) {
         meta.appendChild(pill);
         div.appendChild(body);
         div.appendChild(meta);
-        box.appendChild(div);
+        col.appendChild(div);
+        row.appendChild(col);
+        box.appendChild(row);
       }
       if (items.length !== lastCount || prevScrollBottom) {
         box.scrollTop = box.scrollHeight;
