@@ -114,6 +114,39 @@
     .header-actions { display: flex; gap: 8px; }
     .icon-btn { padding: 8px 12px; font-size: 13px; }
 
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #4b5563; }
+    .tab-btn.active {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+    }
+
     .banner {
       background: rgba(245, 158, 11, 0.12);
       border-bottom: 1px solid rgba(245, 158, 11, 0.35);
@@ -324,6 +357,12 @@
       <button id="openSetupBtn" class="btn-primary" type="button" style="padding:6px 12px;font-size:12px;">연결 설정</button>
     </div>
 
+    <div class="tabs" role="tablist" aria-label="대화 분류">
+      <button class="tab-btn active" type="button" data-tab="general">일반 <span id="countGeneral" class="tab-count">0</span></button>
+      <button class="tab-btn" type="button" data-tab="adobe">Adobe <span id="countAdobe" class="tab-count">0</span></button>
+      <button class="tab-btn" type="button" data-tab="all">전체 <span id="countAll" class="tab-count">0</span></button>
+    </div>
+
     <div id="messages" class="messages">
       <div class="empty">여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.</div>
     </div>
@@ -486,6 +525,47 @@ function doPost(e) {
     }
 
     let lastCount = 0;
+    let currentTab = 'general';
+    let allItems = [];
+
+    function isAdobeDirect(item) {
+      const name = String(item.name || '');
+      const text = String(item.text || '');
+      if (/^20261209_(15|23)|^20261210_0003/.test(name)) return true;
+      return /adobe|어도비|creative\s*clou?d|helpx\.adobe|\[adobe\]|위약금|결제\s*실패|분실\s*신고|pdf\s*프로그램/i.test(text);
+    }
+
+    function annotateItems(items) {
+      const tagged = (items || []).map(item => ({ ...item, _adobe: isAdobeDirect(item) }));
+      for (let i = 0; i < tagged.length; i++) {
+        if (tagged[i]._adobe) continue;
+        const isReply = /_reply\./i.test(tagged[i].name || '');
+        if (isReply && i > 0 && tagged[i - 1]._adobe) tagged[i]._adobe = true;
+        if (!isReply && i + 1 < tagged.length && /_reply\./i.test(tagged[i + 1].name || '') && tagged[i + 1]._adobe) {
+          tagged[i]._adobe = true;
+        }
+      }
+      return tagged;
+    }
+
+    function updateTabCounts(tagged) {
+      const adobeCount = tagged.filter(x => x._adobe).length;
+      const generalCount = tagged.length - adobeCount;
+      document.getElementById('countGeneral').textContent = generalCount;
+      document.getElementById('countAdobe').textContent = adobeCount;
+      document.getElementById('countAll').textContent = tagged.length;
+    }
+
+    function getFilteredItems(tagged) {
+      if (currentTab === 'adobe') return tagged.filter(x => x._adobe);
+      if (currentTab === 'general') return tagged.filter(x => !x._adobe);
+      return tagged;
+    }
+
+    function renderCurrentTab(forceScrollBottom = false) {
+      const filtered = getFilteredItems(allItems);
+      renderItems(filtered, forceScrollBottom);
+    }
 
     function appendLinkedText(container, text) {
       const urlRe = /(https?:\/\/[^\s<>()]+)/g;
@@ -508,14 +588,17 @@ function doPost(e) {
       }
     }
 
-    function renderItems(items) {
+    function renderItems(items, forceScrollBottom = false) {
       const box = document.getElementById('messages');
       if (!items || !items.length) {
-        box.innerHTML = '<div class="empty">여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.</div>';
+        const emptyText = currentTab === 'adobe'
+          ? 'Adobe 관련 대화가 아직 없어요.<br />이 탭에서 보내는 메시지는 자동으로 Adobe 탭으로 분류돼요.'
+          : '여기에 시킬 일을 적으면 Google Drive 작업함에 쌓이고,<br />피클이 5분마다 확인해서 알아서 처리해요.';
+        box.innerHTML = `<div class="empty">${emptyText}</div>`;
         lastCount = 0;
         return;
       }
-      const prevScrollBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+      const prevScrollBottom = forceScrollBottom || (box.scrollHeight - box.scrollTop - box.clientHeight < 60);
       box.innerHTML = '';
       for (const item of items) {
         const isReply = /_reply\./i.test(item.name || '');
@@ -582,11 +665,26 @@ function doPost(e) {
       if (!url) return;
       try {
         const data = await callApi({ action: 'list', password: sessionPassword });
-        if (data.ok) renderItems(data.items);
+        if (data.ok) {
+          allItems = annotateItems(data.items);
+          updateTabCounts(allItems);
+          renderCurrentTab();
+        }
       } catch (e) {
         console.error(e);
       }
     }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        msgInput.placeholder = currentTab === 'adobe'
+          ? 'Adobe 관련 내용을 적어주세요... (Enter 전송, Shift+Enter 줄바꿈)'
+          : '피클에게 시킬 일을 적어주세요... (Enter 전송, Shift+Enter 줄바꿈)';
+        renderCurrentTab(true);
+      });
+    });
 
     document.getElementById('unlockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -649,7 +747,10 @@ function doPost(e) {
       const btn = document.getElementById('sendBtn');
       btn.disabled = true;
       try {
-        const data = await callApi({ action: 'submit', password: sessionPassword, message: text });
+        const outgoing = (currentTab === 'adobe' && !/adobe|어도비|\[adobe\]/i.test(text))
+          ? `[Adobe] ${text}`
+          : text;
+        const data = await callApi({ action: 'submit', password: sessionPassword, message: outgoing });
         if (!data.ok) {
           alert(data.error || '전송에 실패했어요.');
           return;
