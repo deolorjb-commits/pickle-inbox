@@ -1,0 +1,38 @@
+{
+  "name": "일정 · 아이젠하워 매트릭스",
+  "short_name": "일정",
+  "description": "중요 + 긴급, 중요, 긴급, 둘 다 아님 4분면 일정관리",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f3",
+  "theme_color": "#ffffff",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "위젯 (4분할)", "short_name": "위젯", "url": "widget.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "추가", "url": "./?add=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "공원", "url": "./?tab=park", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "widgets": [
+    {
+      "name": "일정 4분할",
+      "short_name": "4분할",
+      "description": "중요 + 긴급, 중요, 긴급, 둘 다 아님의 개수와 일정",
+      "tag": "matrix",
+      "ms_ac_template": "widgets/matrix.json",
+      "data": "widgets/data.json",
+      "type": "application/json",
+      "auth": false,
+      "update": 900,
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }],
+      "screenshots": [{ "src": "widgets/preview.png", "sizes": "600x400", "label": "일정 4분할 위젯" }]
+    }
+  ]
+}

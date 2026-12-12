@@ -1,0 +1,285 @@
+{
+ "type": "AdaptiveCard",
+ "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+ "version": "1.5",
+ "body": [
+  {
+   "type": "TextBlock",
+   "text": "${date}",
+   "weight": "Bolder",
+   "horizontalAlignment": "Center"
+  },
+  {
+   "type": "ColumnSet",
+   "spacing": "Small",
+   "columns": [
+    {
+     "type": "Column",
+     "width": "stretch",
+     "style": "emphasis",
+     "bleed": false,
+     "items": [
+      {
+       "type": "ColumnSet",
+       "columns": [
+        {
+         "type": "Column",
+         "width": "stretch",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q1.name}",
+           "weight": "Bolder",
+           "color": "Attention",
+           "size": "Small",
+           "wrap": false
+          }
+         ]
+        },
+        {
+         "type": "Column",
+         "width": "auto",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q1.count}",
+           "weight": "Bolder",
+           "color": "Attention",
+           "size": "Small"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "TextBlock",
+       "$data": "${q1.items}",
+       "text": "• ${title}",
+       "size": "Small",
+       "wrap": false,
+       "spacing": "Small"
+      },
+      {
+       "type": "TextBlock",
+       "text": "${q1.more}",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q1.more != ''}"
+      },
+      {
+       "type": "TextBlock",
+       "text": "비어 있음",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q1.count == 0}"
+      }
+     ]
+    },
+    {
+     "type": "Column",
+     "width": "stretch",
+     "style": "emphasis",
+     "bleed": false,
+     "items": [
+      {
+       "type": "ColumnSet",
+       "columns": [
+        {
+         "type": "Column",
+         "width": "stretch",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q2.name}",
+           "weight": "Bolder",
+           "color": "Warning",
+           "size": "Small",
+           "wrap": false
+          }
+         ]
+        },
+        {
+         "type": "Column",
+         "width": "auto",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q2.count}",
+           "weight": "Bolder",
+           "color": "Warning",
+           "size": "Small"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "TextBlock",
+       "$data": "${q2.items}",
+       "text": "• ${title}",
+       "size": "Small",
+       "wrap": false,
+       "spacing": "Small"
+      },
+      {
+       "type": "TextBlock",
+       "text": "${q2.more}",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q2.more != ''}"
+      },
+      {
+       "type": "TextBlock",
+       "text": "비어 있음",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q2.count == 0}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "ColumnSet",
+   "spacing": "Small",
+   "columns": [
+    {
+     "type": "Column",
+     "width": "stretch",
+     "style": "emphasis",
+     "bleed": false,
+     "items": [
+      {
+       "type": "ColumnSet",
+       "columns": [
+        {
+         "type": "Column",
+         "width": "stretch",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q3.name}",
+           "weight": "Bolder",
+           "color": "Accent",
+           "size": "Small",
+           "wrap": false
+          }
+         ]
+        },
+        {
+         "type": "Column",
+         "width": "auto",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q3.count}",
+           "weight": "Bolder",
+           "color": "Accent",
+           "size": "Small"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "TextBlock",
+       "$data": "${q3.items}",
+       "text": "• ${title}",
+       "size": "Small",
+       "wrap": false,
+       "spacing": "Small"
+      },
+      {
+       "type": "TextBlock",
+       "text": "${q3.more}",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q3.more != ''}"
+      },
+      {
+       "type": "TextBlock",
+       "text": "비어 있음",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q3.count == 0}"
+      }
+     ]
+    },
+    {
+     "type": "Column",
+     "width": "stretch",
+     "style": "emphasis",
+     "bleed": false,
+     "items": [
+      {
+       "type": "ColumnSet",
+       "columns": [
+        {
+         "type": "Column",
+         "width": "stretch",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q4.name}",
+           "weight": "Bolder",
+           "color": "Good",
+           "size": "Small",
+           "wrap": false
+          }
+         ]
+        },
+        {
+         "type": "Column",
+         "width": "auto",
+         "items": [
+          {
+           "type": "TextBlock",
+           "text": "${q4.count}",
+           "weight": "Bolder",
+           "color": "Good",
+           "size": "Small"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "TextBlock",
+       "$data": "${q4.items}",
+       "text": "• ${title}",
+       "size": "Small",
+       "wrap": false,
+       "spacing": "Small"
+      },
+      {
+       "type": "TextBlock",
+       "text": "${q4.more}",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q4.more != ''}"
+      },
+      {
+       "type": "TextBlock",
+       "text": "비어 있음",
+       "isSubtle": true,
+       "size": "Small",
+       "$when": "${q4.count == 0}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "actions": [
+  {
+   "type": "Action.Execute",
+   "title": "열기",
+   "verb": "open"
+  },
+  {
+   "type": "Action.Execute",
+   "title": "새로고침",
+   "verb": "refresh"
+  }
+ ]
+}

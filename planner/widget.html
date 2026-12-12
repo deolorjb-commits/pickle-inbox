@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>일정 위젯</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { background: var(--bg); }
+    .w { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px); gap: 8px; max-width: 760px; margin: 0 auto; }
+    .w-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+    .w-head b { font-size: 15px; }
+    .w-head a { font-size: 13px; font-weight: 600; color: var(--sub); text-decoration: none; }
+    .w .matrix { flex: 1; height: auto; min-height: 0; gap: 8px; }
+    .w .cell { padding: 10px 10px 8px 12px; }
+    .w .task { padding: 5px 0; }
+    .w .task .t { font-size: 13px; }
+    .w .cell-list { padding-bottom: 30px; }
+    .w .plus { width: 28px; height: 28px; right: 8px; bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="w">
+    <div class="w-head"><b id="wDate"></b><a href="./">앱 열기 ›</a></div>
+    <div class="matrix" id="wGrid"></div>
+  </div>
+  <script src="store.js"></script>
+  <script>
+    const expandI = '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>';
+    const plusI = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+    const checkI = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    function draw() {
+      const d = todayStr();
+      document.getElementById('wDate').textContent = fmtDateKo(d);
+      const tasks = Store.tasksOn(d);
+      document.getElementById('wGrid').innerHTML = QUADS.map((q) => {
+        const items = tasks.filter((t) => t.quad === q.id)
+          .sort((a, b) => (a.done - b.done) || (a.time || '99').localeCompare(b.time || '99'));
+        const open = items.filter((t) => !t.done).length;
+        return `<section class="cell ${q.cls}">
+          <div class="cell-head"><span class="name">${q.name}</span><span class="count">${open}</span></div>
+          <a class="expand" href="./?quad=${q.id}" aria-label="펼치기">${expandI}</a>
+          <div class="cell-list">${items.map((t) => `<div class="task ${q.cls} ${t.done ? 'done' : ''}">
+              <button class="check" data-toggle="${t.id}">${checkI}</button>
+              <a class="body" style="text-decoration:none;color:inherit" href="./?quad=${q.id}"><div class="t">${t.time ? t.time + ' ' : ''}${esc(t.title)}</div></a></div>`).join('') || '<div class="empty">비어 있음</div>'}</div>
+          <a class="plus" href="./?add=${q.id}" aria-label="추가">${plusI}</a>
+        </section>`;
+      }).join('');
+    }
+    document.addEventListener('click', (e) => { const b = e.target.closest('[data-toggle]'); if (b) Store.toggleTask(b.dataset.toggle); });
+    Store.on(draw);
+    draw();
+    Store.sync();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); Store.sync(); } });
+    setInterval(() => { if (!document.hidden) Store.sync(); }, 60000);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>
